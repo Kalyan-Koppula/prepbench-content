@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      #status { font-weight: 600; }
+      #board { display: grid; grid-template-columns: repeat(3, 64px); gap: 4px; }
+      #board button { height: 64px; font-size: 28px; }
+      #restart { margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <p id="status" aria-live="polite"></p>
+    <div id="board"></div>
+    <button id="restart">Restart</button>
+    <script>
+      const LINES = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8],
+        [0, 3, 6], [1, 4, 7], [2, 5, 8],
+        [0, 4, 8], [2, 4, 6],
+      ];
+      let board = Array(9).fill(null);
+      const boardEl = document.getElementById("board");
+
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.dataset.index = i;
+        cell.setAttribute("aria-label", `Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}`);
+        boardEl.append(cell);
+      }
+
+      function winnerOf(b) {
+        for (const [a, x, c] of LINES) if (b[a] && b[a] === b[x] && b[a] === b[c]) return b[a];
+        return null;
+      }
+
+      function derive() {
+        const moves = board.filter(Boolean).length;
+        const winner = winnerOf(board);
+        return { moves, winner, next: moves % 2 === 0 ? "X" : "O", over: Boolean(winner) || moves === 9 };
+      }
+
+      function render() {
+        const { moves, winner, next } = derive();
+        boardEl.querySelectorAll("button").forEach((cell, i) => (cell.textContent = board[i] ?? ""));
+        document.getElementById("status").textContent = winner ? `Winner: ${winner}` : moves === 9 ? "Draw" : `Next player: ${next}`;
+      }
+
+      boardEl.addEventListener("click", (e) => {
+        const cell = e.target.closest("button[data-index]");
+        if (!cell) return;
+        const i = Number(cell.dataset.index);
+        const { over, next } = derive();
+        if (over || board[i]) return;
+        board = board.map((v, j) => (j === i ? next : v));
+        render();
+      });
+      document.getElementById("restart").addEventListener("click", () => {
+        board = Array(9).fill(null);
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

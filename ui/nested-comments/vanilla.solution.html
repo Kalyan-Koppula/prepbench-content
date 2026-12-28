@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 560px; margin: 24px auto; }
+      ul { list-style: none; padding-left: 20px; }
+      #thread > ul { padding-left: 0; }
+      li { margin-top: 8px; }
+      article { border-left: 2px solid #ddd; padding-left: 8px; }
+      article p { margin: 4px 0; }
+      .deleted { color: #888; }
+      textarea { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <h1>Discussion</h1>
+    <div id="thread"></div>
+    <textarea id="new" aria-label="New comment" rows="3"></textarea>
+    <button id="post">Post comment</button>
+    <script>
+      const COMMENTS = [
+        { id: 1, parentId: null, author: "Maya", text: "Has anyone tried the new build?" },
+        { id: 2, parentId: 1, author: "Leo", text: "Yes, startup is much faster." },
+        { id: 3, parentId: 2, author: "Maya", text: "Nice, what machine are you on?" },
+        { id: 4, parentId: 1, author: "Ana", text: "It crashes on my laptop." },
+        { id: 5, parentId: null, author: "Raj", text: "The docs link on the homepage is broken." },
+      ];
+
+      const ME = "You";
+      const state = { comments: [...COMMENTS], collapsed: new Set(), replyingTo: null };
+      let nextId = Math.max(...COMMENTS.map((c) => c.id)) + 1;
+      const plural = (n) => `${n} ${n === 1 ? "reply" : "replies"}`;
+
+      function childrenMap() {
+        const map = new Map();
+        for (const c of state.comments) map.set(c.parentId, [...(map.get(c.parentId) ?? []), c]);
+        return map;
+      }
+
+      function removeComment(list, id) {
+        const target = list.find((c) => c.id === id);
+        if (list.some((c) => c.parentId === id)) return list.map((c) => (c.id === id ? { ...c, deleted: true } : c));
+        const next = list.filter((c) => c.id !== id);
+        const parent = next.find((c) => c.id === target.parentId);
+        if (parent?.deleted && !next.some((c) => c.parentId === parent.id)) return removeComment(next, parent.id);
+        return next;
+      }
+
+      function el(tag, props = {}, ...kids) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...kids);
+        return node;
+      }
+
+      function actionButton(text, action, id) {
+        const b = el("button", { textContent: text });
+        b.dataset.action = action;
+        b.dataset.id = id;
+        return b;
+      }
+
+      // Recursive: renders one comment and, unless collapsed, its replies.
+      function renderThread(comment, children) {
+        const kids = children.get(comment.id) ?? [];
+        const countBelow = (id) => (children.get(id) ?? []).reduce((n, c) => n + 1 + countBelow(c.id), 0);
+        const total = countBelow(comment.id);
+        const hidden = state.collapsed.has(comment.id);
+
+        const article = el("article");
+        if (comment.deleted) {
+          article.append(el("p", { className: "deleted", textContent: "[deleted]" }));
+        } else {
+          article.append(el("strong", { textContent: comment.author }), el("p", { textContent: comment.text }), actionButton("Reply", "reply", comment.id), " ", actionButton("Delete", "delete", comment.id), " ");
+        }
+        if (total > 0) article.append(actionButton(`${hidden ? "Show" : "Hide"} ${plural(total)}`, "toggle", comment.id));
+        if (state.replyingTo === comment.id) {
+          const box = el("textarea", { rows: 2 });
+          box.setAttribute("aria-label", `Reply to ${comment.author}`);
+          article.append(el("div", {}, box, actionButton("Post reply", "post-reply", comment.id), " ", actionButton("Cancel", "cancel", comment.id)));
+        }
+
+        const li = el("li", {}, article);
+        if (kids.length && !hidden) li.append(el("ul", {}, ...kids.map((k) => renderThread(k, children))));
+        return li;
+      }
+
+      function render() {
+        const children = childrenMap();
+        document.getElementById("thread").replaceChildren(el("ul", {}, ...(children.get(null) ?? []).map((c) => renderThread(c, children))));
+        document.querySelector('[aria-label^="Reply to"]')?.focus();
+      }
+
+      document.getElementById("thread").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-action]");
+        if (!b) return;
+        const id = Number(b.dataset.id);
+        switch (b.dataset.action) {
+          case "reply":
+            state.replyingTo = id;
+            break;
+          case "cancel":
+            state.replyingTo = null;
+            break;
+          case "toggle":
+            state.collapsed.has(id) ? state.collapsed.delete(id) : state.collapsed.add(id);
+            break;
+          case "delete":
+            state.comments = removeComment(state.comments, id);
+            break;
+          case "post-reply": {
+            const text = b.parentElement.querySelector("textarea").value.trim();
+            if (!text) return;
+            state.comments = [...state.comments, { id: nextId++, parentId: id, author: ME, text }];
+            state.replyingTo = null;
+            state.collapsed.delete(id);
+            break;
+          }
+        }
+        render();
+      });
+      document.getElementById("post").addEventListener("click", () => {
+        const box = document.getElementById("new");
+        const text = box.value.trim();
+        if (!text) return;
+        state.comments = [...state.comments, { id: nextId++, parentId: null, author: ME, text }];
+        box.value = "";
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

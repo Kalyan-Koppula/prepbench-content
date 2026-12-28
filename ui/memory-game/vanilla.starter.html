@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      #board { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }
+      #board button { height: 64px; font-size: 28px; }
+    </style>
+  </head>
+  <body>
+    <div id="board"></div>
+    <script>
+      const SYMBOLS = ["🍎", "🍌", "🍇", "🍒", "🥝", "🍑"];
+
+      function shuffle(list) {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      const newDeck = () => (window.MEMORY_CARDS ? [...window.MEMORY_CARDS] : shuffle([...SYMBOLS, ...SYMBOLS]));
+
+      let cards = newDeck().map((value) => ({ value, matched: false }));
+
+      // TODO: build 12 labelled cards; flip two at a time, match or flip back after 600ms, Moves, win + Play again
+    </script>
+  </body>
+</html>

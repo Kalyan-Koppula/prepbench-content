@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 420px; margin: 24px auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Feed</h1>
+    <ul id="posts"></ul>
+    <script>
+      // Provided: resolves to { items, hasMore } after a short delay. Tests replace it.
+      window.fetchPosts ??= (page) =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve({ items: Array.from({ length: 10 }, (_, i) => ({ id: (page - 1) * 10 + i + 1, title: `Post ${(page - 1) * 10 + i + 1}` })), hasMore: page < 5 }), 500)
+        );
+
+      // TODO: load page 1, observe a sentinel to load more, Loading… / end / error + Retry
+    </script>
+  </body>
+</html>

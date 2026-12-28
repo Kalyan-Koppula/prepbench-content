@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 420px; margin: 24px auto; }
+      [role="tablist"] { display: flex; gap: 4px; border-bottom: 1px solid #ccc; }
+      [role="tab"] { padding: 8px 12px; border: 0; background: none; border-bottom: 2px solid transparent; }
+      [role="tab"][aria-selected="true"] { border-bottom-color: #333; font-weight: 600; }
+      [role="tabpanel"] { padding: 16px; }
+    </style>
+  </head>
+  <body>
+    <div role="tablist" aria-label="Product details">
+      <button role="tab" id="tab-overview" aria-controls="panel-overview">Overview</button>
+      <button role="tab" id="tab-specs" aria-controls="panel-specs">Specs</button>
+      <button role="tab" id="tab-reviews" aria-controls="panel-reviews">Reviews</button>
+    </div>
+    <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0">A lightweight daypack for city commutes.</div>
+    <div role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" tabindex="0">20 litres, 640 grams, recycled nylon.</div>
+    <div role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews" tabindex="0">4.6 out of 5 from 212 reviews.</div>
+    <script>
+      const tabs = [...document.querySelectorAll('[role="tab"]')];
+      let selected = 0;
+
+      function render() {
+        tabs.forEach((tab, i) => {
+          const on = i === selected;
+          tab.setAttribute("aria-selected", String(on));
+          tab.tabIndex = on ? 0 : -1;
+          document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+        });
+      }
+
+      function select(i, focus) {
+        selected = i;
+        render();
+        if (focus) tabs[i].focus();
+      }
+
+      const tablist = document.querySelector('[role="tablist"]');
+      tablist.addEventListener("click", (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        if (tab) select(tabs.indexOf(tab), false);
+      });
+      tablist.addEventListener("keydown", (e) => {
+        const i = tabs.indexOf(e.target);
+        if (i === -1) return;
+        const last = tabs.length - 1;
+        const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        select(next, true);
+      });
+
+      render();
+    </script>
+  </body>
+</html>

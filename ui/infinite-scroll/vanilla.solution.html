@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 420px; margin: 24px auto; }
+      ul { padding: 0; list-style: none; }
+      li { padding: 24px 12px; border-bottom: 1px solid #eee; }
+      #status { padding: 12px; text-align: center; color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Feed</h1>
+    <ul id="posts"></ul>
+    <div id="sentinel" style="height: 1px"></div>
+    <div id="status" role="status"></div>
+    <button id="retry" hidden>Retry</button>
+    <script>
+      // Provided: resolves to { items, hasMore } after a short delay. Tests replace it.
+      window.fetchPosts ??= (page) =>
+        new Promise((resolve) =>
+          setTimeout(() => resolve({ items: Array.from({ length: 10 }, (_, i) => ({ id: (page - 1) * 10 + i + 1, title: `Post ${(page - 1) * 10 + i + 1}` })), hasMore: page < 5 }), 500)
+        );
+
+      const list = document.getElementById("posts");
+      const sentinel = document.getElementById("sentinel");
+      const statusEl = document.getElementById("status");
+      const retry = document.getElementById("retry");
+      const state = { page: 0, loading: false, hasMore: true, error: false };
+
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) loadNext();
+      }, { rootMargin: "200px" });
+      io.observe(sentinel);
+
+      function renderStatus() {
+        statusEl.textContent = state.loading ? "Loading…" : state.error ? "Couldn't load posts" : !state.hasMore ? "You've reached the end" : "";
+        retry.hidden = !state.error;
+      }
+
+      async function loadNext() {
+        if (state.loading || !state.hasMore) return;
+        state.loading = true;
+        state.error = false;
+        renderStatus();
+        try {
+          const { items, hasMore } = await window.fetchPosts(state.page + 1);
+          state.page += 1;
+          state.hasMore = hasMore;
+          list.append(
+            ...items.map((p) => {
+              const li = document.createElement("li");
+              li.textContent = p.title;
+              return li;
+            })
+          );
+          if (hasMore) {
+            // Re-observe so the observer reports again if the sentinel is still visible.
+            io.unobserve(sentinel);
+            io.observe(sentinel);
+          } else {
+            io.disconnect();
+            sentinel.remove();
+          }
+        } catch {
+          state.error = true;
+        } finally {
+          state.loading = false;
+          renderStatus();
+        }
+      }
+
+      retry.addEventListener("click", loadNext);
+      loadNext();
+    </script>
+  </body>
+</html>

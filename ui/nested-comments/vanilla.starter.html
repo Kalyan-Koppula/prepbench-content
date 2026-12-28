@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 560px; margin: 24px auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Discussion</h1>
+    <div id="thread"></div>
+    <script>
+      const COMMENTS = [
+        { id: 1, parentId: null, author: "Maya", text: "Has anyone tried the new build?" },
+        { id: 2, parentId: 1, author: "Leo", text: "Yes, startup is much faster." },
+        { id: 3, parentId: 2, author: "Maya", text: "Nice, what machine are you on?" },
+        { id: 4, parentId: 1, author: "Ana", text: "It crashes on my laptop." },
+        { id: 5, parentId: null, author: "Raj", text: "The docs link on the homepage is broken." },
+      ];
+
+      // TODO: build the tree from parentId, recursive rendering, Reply form,
+      // Hide/Show N replies, Delete (placeholder when it has replies), New comment
+    </script>
+  </body>
+</html>

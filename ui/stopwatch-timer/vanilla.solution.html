@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      [role="timer"], li span { font-size: 40px; font-variant-numeric: tabular-nums; }
+      li span { font-size: inherit; }
+    </style>
+  </head>
+  <body>
+    <div role="timer" id="display">00:00.00</div>
+    <button id="toggle">Start</button>
+    <button id="lap" disabled>Lap</button>
+    <button id="reset">Reset</button>
+    <ol id="laps"></ol>
+    <script>
+      const pad = (n) => String(n).padStart(2, "0");
+      function format(ms) {
+        const cs = Math.floor(ms / 10);
+        return `${pad(Math.floor(cs / 6000))}:${pad(Math.floor(cs / 100) % 60)}.${pad(cs % 100)}`;
+      }
+
+      // `before`: time banked by earlier runs. `startedAt`: when this run began.
+      const state = { running: false, before: 0, startedAt: 0, laps: [] };
+      let timer = null;
+
+      const elapsed = () => state.before + (state.running ? Date.now() - state.startedAt : 0);
+
+      const display = document.getElementById("display");
+      const toggleBtn = document.getElementById("toggle");
+      const lapBtn = document.getElementById("lap");
+      const resetBtn = document.getElementById("reset");
+      const lapList = document.getElementById("laps");
+
+      function renderTime() {
+        display.textContent = format(elapsed());
+      }
+
+      function render() {
+        renderTime();
+        toggleBtn.textContent = state.running ? "Stop" : "Start";
+        lapBtn.disabled = !state.running;
+        resetBtn.disabled = state.running;
+        lapList.replaceChildren(
+          ...state.laps.map((ms, i) => {
+            const li = document.createElement("li");
+            const time = document.createElement("span");
+            time.textContent = format(ms);
+            li.append(`Lap ${i + 1} `, time);
+            return li;
+          })
+        );
+      }
+
+      toggleBtn.addEventListener("click", () => {
+        if (state.running) {
+          state.before = elapsed();
+          state.running = false;
+          clearInterval(timer);
+        } else {
+          state.startedAt = Date.now();
+          state.running = true;
+          timer = setInterval(renderTime, 25);
+        }
+        render();
+      });
+      lapBtn.addEventListener("click", () => {
+        state.laps.push(elapsed());
+        render();
+      });
+      resetBtn.addEventListener("click", () => {
+        state.before = 0;
+        state.laps = [];
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
