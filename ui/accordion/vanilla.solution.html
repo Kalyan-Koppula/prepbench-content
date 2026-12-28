@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 420px; margin: 24px auto; }
+      h3 { margin: 0; border-bottom: 1px solid #ddd; }
+      h3 button { width: 100%; text-align: left; padding: 12px 0; border: 0; background: none; font: inherit; font-weight: 600; }
+      h3 button::before { content: "▸ "; }
+      h3 button[aria-expanded="true"]::before { content: "▾ "; }
+      [role="region"] { padding: 8px 0 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>FAQ</h1>
+    <label><input type="checkbox" id="multiple" /> Allow multiple open</label>
+    <div id="faq"></div>
+    <script>
+      const SECTIONS = [
+        { id: "shipping", title: "Shipping", body: "Orders ship within 2 business days." },
+        { id: "returns", title: "Returns", body: "Return unused items within 30 days for a full refund." },
+        { id: "warranty", title: "Warranty", body: "Every bag is covered for two years against defects." },
+        { id: "payment", title: "Payment", body: "We accept cards, UPI and net banking." },
+      ];
+      const state = { open: [], multiple: false }; // open ids, oldest first
+      const faq = document.getElementById("faq");
+
+      // Build the markup once; render() only flips attributes.
+      for (const s of SECTIONS) {
+        const h = document.createElement("h3");
+        const btn = document.createElement("button");
+        btn.id = `h-${s.id}`;
+        btn.dataset.id = s.id;
+        btn.setAttribute("aria-controls", `p-${s.id}`);
+        btn.textContent = s.title;
+        h.append(btn);
+        const panel = document.createElement("div");
+        panel.id = `p-${s.id}`;
+        panel.setAttribute("role", "region");
+        panel.setAttribute("aria-labelledby", btn.id);
+        panel.textContent = s.body;
+        faq.append(h, panel);
+      }
+
+      function render() {
+        for (const s of SECTIONS) {
+          const isOpen = state.open.includes(s.id);
+          document.getElementById(`h-${s.id}`).setAttribute("aria-expanded", String(isOpen));
+          document.getElementById(`p-${s.id}`).hidden = !isOpen;
+        }
+      }
+
+      faq.addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-id]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        if (state.open.includes(id)) state.open = state.open.filter((x) => x !== id);
+        else state.open = state.multiple ? [...state.open, id] : [id];
+        render();
+      });
+
+      document.getElementById("multiple").addEventListener("change", (e) => {
+        state.multiple = e.target.checked;
+        if (!state.multiple) state.open = state.open.slice(-1);
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

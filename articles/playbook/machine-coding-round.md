@@ -8,16 +8,18 @@ Machine coding rounds ask you to build a small but real UI — an autocomplete, 
 
 ## Typical prompts
 
-| Prompt | What it really tests |
-|---|---|
-| Autocomplete / typeahead | Debouncing, race conditions, keyboard navigation, ARIA combobox |
-| Todo / kanban board | State shape, immutable updates, drag and drop |
-| Tabs, accordion, modal | Component API, focus management, keyboard support |
-| Star rating, progress bar | Controlled components, hover vs committed state |
-| Nested comments / file tree | Recursive components, normalised data |
-| Infinite scroll feed | `IntersectionObserver`, pagination, loading/error states |
-| Data table | Sorting, filtering, pagination, derived state |
-| Tic-tac-toe, snake, memory game | Game state as data, win detection, reset |
+| Prompt | What it really tests | Practise |
+|---|---|---|
+| Autocomplete / typeahead | Debouncing, race conditions, keyboard navigation, ARIA combobox | [Debounced autocomplete](/frontend/questions/debounced-autocomplete) |
+| Todo / kanban board | State shape, immutable updates, drag and drop | [Todo list](/frontend/questions/todo-list), [Kanban board](/frontend/questions/kanban-dnd) |
+| Tabs, accordion, modal | Component API, focus management, keyboard support | [Tabs](/frontend/questions/tabs), [Accordion](/frontend/questions/accordion), [Modal](/frontend/questions/modal-focus-trap) |
+| Star rating, progress bar | Controlled components, hover vs committed state | [Star rating](/frontend/questions/star-rating), [Progress bar](/frontend/questions/progress-bar) |
+| Nested comments / file tree | Recursive components, normalised data | [Nested comments](/frontend/questions/nested-comments), [File explorer](/frontend/questions/file-explorer) |
+| Infinite scroll feed | `IntersectionObserver`, pagination, loading/error states | [Infinite scroll](/frontend/questions/infinite-scroll) |
+| Data table | Sorting, filtering, pagination, derived state | [Data table](/frontend/questions/paginated-sortable-table) |
+| Tic-tac-toe, snake, memory game | Game state as data, win detection, reset | [Tic-tac-toe](/frontend/questions/tic-tac-toe), [Memory game](/frontend/questions/memory-game) |
+
+Each practice question has React and vanilla JS versions, a live preview and Testing Library tests.
 
 ## Scoping (first 5–10 minutes)
 

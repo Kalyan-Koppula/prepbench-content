@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      #board { display: grid; grid-template-columns: repeat(4, 64px); gap: 8px; }
+      #board button { height: 64px; font-size: 28px; background: #4a90e2; border: 1px solid #ccc; border-radius: 8px; }
+      #board button.up { background: #fff; }
+    </style>
+  </head>
+  <body>
+    <p id="moves"></p>
+    <div id="board"></div>
+    <p id="win" role="status" hidden><span></span> <button id="again">Play again</button></p>
+    <script>
+      const SYMBOLS = ["🍎", "🍌", "🍇", "🍒", "🥝", "🍑"];
+
+      function shuffle(list) {
+        const a = [...list];
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      const newDeck = () => (window.MEMORY_CARDS ? [...window.MEMORY_CARDS] : shuffle([...SYMBOLS, ...SYMBOLS]));
+
+      const state = { cards: [], open: [], moves: 0 };
+      let flipBack = null;
+      const board = document.getElementById("board");
+
+      function deal() {
+        clearTimeout(flipBack);
+        state.cards = newDeck().map((value) => ({ value, matched: false }));
+        state.open = [];
+        state.moves = 0;
+        board.replaceChildren(
+          ...state.cards.map((_, i) => {
+            const b = document.createElement("button");
+            b.dataset.index = i;
+            b.setAttribute("aria-label", `Card ${i + 1}`);
+            return b;
+          })
+        );
+        render();
+      }
+
+      function render() {
+        board.querySelectorAll("button").forEach((b, i) => {
+          const card = state.cards[i];
+          const up = card.matched || state.open.includes(i);
+          b.textContent = up ? card.value : "";
+          b.classList.toggle("up", up);
+          b.disabled = card.matched;
+        });
+        document.getElementById("moves").textContent = `Moves: ${state.moves}`;
+        const won = state.cards.every((c) => c.matched);
+        const win = document.getElementById("win");
+        win.hidden = !won;
+        win.querySelector("span").textContent = won ? `You won in ${state.moves} moves!` : "";
+      }
+
+      board.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-index]");
+        if (!b) return;
+        const i = Number(b.dataset.index);
+        const { open, cards } = state;
+        if (open.length === 2 || open.includes(i) || cards[i].matched) return;
+        if (open.length === 0) {
+          state.open = [i];
+        } else {
+          state.moves++;
+          if (cards[open[0]].value === cards[i].value) {
+            cards[open[0]].matched = cards[i].matched = true;
+            state.open = [];
+          } else {
+            state.open = [open[0], i];
+            flipBack = setTimeout(() => {
+              state.open = [];
+              render();
+            }, 600);
+          }
+        }
+        render();
+      });
+      document.getElementById("again").addEventListener("click", deal);
+
+      deal();
+    </script>
+  </body>
+</html>

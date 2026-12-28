@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 360px; margin: 24px auto; }
+      ul { list-style: none; padding: 0; }
+      li { display: flex; gap: 8px; align-items: center; }
+      li label { flex: 1; }
+      li.done label { text-decoration: line-through; }
+      [aria-pressed="true"] { font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h1>Todos</h1>
+    <div>
+      <input id="new-todo" aria-label="New todo" />
+      <button id="add">Add</button>
+    </div>
+    <div id="filters">
+      <button data-filter="All" aria-pressed="true">All</button>
+      <button data-filter="Active" aria-pressed="false">Active</button>
+      <button data-filter="Completed" aria-pressed="false">Completed</button>
+    </div>
+    <ul id="list"></ul>
+    <p id="count" aria-live="polite"></p>
+    <script>
+      const STORAGE_KEY = "todos";
+      const FILTERS = { All: () => true, Active: (t) => !t.done, Completed: (t) => t.done };
+
+      function load() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? [];
+        } catch {
+          return [];
+        }
+      }
+
+      const state = { todos: load(), filter: "All" };
+      let nextId = Math.max(0, ...state.todos.map((t) => t.id)) + 1;
+
+      const input = document.getElementById("new-todo");
+      const list = document.getElementById("list");
+
+      function add() {
+        const text = input.value.trim();
+        if (!text) return;
+        state.todos = [...state.todos, { id: nextId++, text, done: false }];
+        input.value = "";
+        commit();
+      }
+
+      function commit() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.todos));
+        render();
+      }
+
+      function render() {
+        // Build nodes rather than an HTML string so todo text can't inject markup.
+        list.replaceChildren(
+          ...state.todos.filter(FILTERS[state.filter]).map((t) => {
+            const li = document.createElement("li");
+            li.dataset.id = t.id;
+            li.classList.toggle("done", t.done);
+            const label = document.createElement("label");
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = t.done;
+            label.append(box, " ", t.text);
+            const del = document.createElement("button");
+            del.textContent = "✕";
+            del.setAttribute("aria-label", `Delete ${t.text}`);
+            del.dataset.action = "delete";
+            li.append(label, del);
+            return li;
+          })
+        );
+        const left = state.todos.filter((t) => !t.done).length;
+        document.getElementById("count").textContent = `${left} ${left === 1 ? "item" : "items"} left`;
+        document.querySelectorAll("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === state.filter)));
+      }
+
+      document.getElementById("add").addEventListener("click", add);
+      input.addEventListener("keydown", (e) => e.key === "Enter" && add());
+      document.getElementById("filters").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        state.filter = btn.dataset.filter;
+        render();
+      });
+      // One delegated listener for every row, however often the list re-renders.
+      list.addEventListener("click", (e) => {
+        const li = e.target.closest("li");
+        if (!li) return;
+        const id = Number(li.dataset.id);
+        if (e.target.matches("input[type=checkbox]")) {
+          state.todos = state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+          commit();
+        } else if (e.target.closest("[data-action=delete]")) {
+          state.todos = state.todos.filter((t) => t.id !== id);
+          commit();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>

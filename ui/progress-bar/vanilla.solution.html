@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; max-width: 420px; margin: 24px auto; }
+      #upload-label { margin-bottom: 4px; }
+      .track { height: 12px; background: #eee; border-radius: 6px; overflow: hidden; }
+      .fill { height: 100%; background: #4a90e2; transition: width 0.1s linear; }
+      .fill.done { background: #2e9e5b; }
+      .controls { display: flex; gap: 8px; margin-top: 12px; }
+    </style>
+  </head>
+  <body>
+    <p id="upload-label">Upload progress</p>
+    <div class="track" role="progressbar" aria-labelledby="upload-label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="fill"></div>
+    </div>
+    <p id="text" aria-live="polite"></p>
+    <label>Set progress <input id="set" type="number" min="0" max="100" style="width: 64px" /></label>
+    <div class="controls">
+      <button id="start">Start upload</button>
+      <button id="cancel">Cancel</button>
+    </div>
+    <script>
+      const clamp = (n) => Math.min(100, Math.max(0, n));
+      const state = { value: 0 };
+      let timer = null;
+
+      const bar = document.querySelector('[role="progressbar"]');
+      const fill = bar.querySelector(".fill");
+      const startBtn = document.getElementById("start");
+
+      function setValue(v) {
+        state.value = clamp(v);
+        if (state.value === 100) stop();
+        render();
+      }
+
+      function stop() {
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function render() {
+        bar.setAttribute("aria-valuenow", String(state.value));
+        fill.style.width = `${state.value}%`;
+        fill.classList.toggle("done", state.value === 100);
+        document.getElementById("text").textContent = state.value === 100 ? "Upload complete" : `${state.value}%`;
+        startBtn.disabled = timer !== null;
+      }
+
+      document.getElementById("set").addEventListener("input", (e) => {
+        const n = Number.parseFloat(e.target.value);
+        if (!Number.isNaN(n)) setValue(Math.round(n));
+      });
+      startBtn.addEventListener("click", () => {
+        stop();
+        timer = setInterval(() => setValue(state.value + 10), 100);
+        setValue(0);
+      });
+      document.getElementById("cancel").addEventListener("click", () => {
+        stop();
+        setValue(0);
+      });
+
+      render();
+    </script>
+  </body>
+</html>

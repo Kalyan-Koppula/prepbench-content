@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      fieldset { border: 0; padding: 0; }
+      label { cursor: pointer; font-size: 32px; color: #bbb; }
+      label.filled { color: #f5a623; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      label:has(input:focus-visible) { outline: 2px solid #4a90e2; }
+    </style>
+  </head>
+  <body>
+    <fieldset id="stars">
+      <legend>Rate this product</legend>
+    </fieldset>
+    <p id="status" aria-live="polite"></p>
+    <button id="clear">Clear rating</button>
+    <script>
+      const WORDS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
+      const state = { rating: 0, hovered: null };
+      const group = document.getElementById("stars");
+
+      for (let n = 1; n <= 5; n++) {
+        const label = document.createElement("label");
+        label.dataset.value = n;
+        label.innerHTML = `<input type="radio" name="rating" value="${n}" class="visually-hidden"><span aria-hidden="true" class="icon"></span><span class="visually-hidden">${n} ${n === 1 ? "star" : "stars"}</span>`;
+        group.append(label);
+      }
+
+      function render() {
+        const shown = state.hovered ?? state.rating;
+        group.querySelectorAll("label").forEach((label) => {
+          const n = Number(label.dataset.value);
+          label.classList.toggle("filled", n <= shown);
+          label.querySelector(".icon").textContent = n <= shown ? "★" : "☆";
+          label.querySelector("input").checked = n === state.rating;
+        });
+        document.getElementById("status").textContent = shown ? `${WORDS[shown - 1]} (${shown} of 5)` : "No rating yet";
+      }
+
+      group.addEventListener("change", (e) => {
+        state.rating = Number(e.target.value);
+        render();
+      });
+      // mouseover bubbles from any star; mouseout to somewhere outside the group ends the preview.
+      group.addEventListener("mouseover", (e) => {
+        const label = e.target.closest("label");
+        if (!label) return;
+        state.hovered = Number(label.dataset.value);
+        render();
+      });
+      group.addEventListener("mouseout", (e) => {
+        if (group.contains(e.relatedTarget)) return;
+        state.hovered = null;
+        render();
+      });
+      document.getElementById("clear").addEventListener("click", () => {
+        state.rating = 0;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

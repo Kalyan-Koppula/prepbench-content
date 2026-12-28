@@ -51,6 +51,10 @@ jobs:
         working-directory: app
       - run: bun run content:check-hooks
         working-directory: app
+      # Machine-coding questions: React tests in Vitest, vanilla tests in jsdom.
+      # Guarded so this workflow keeps passing against an app without the script.
+      - run: if grep -q '"content:check-ui"' package.json; then bun run content:check-ui; fi
+        working-directory: app
 
   deploy:
     needs: check

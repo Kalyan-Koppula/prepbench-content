@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+      fieldset { border: 0; padding: 0; }
+      #boxes { display: flex; gap: 8px; }
+      #boxes input { width: 40px; height: 48px; text-align: center; font-size: 24px; }
+    </style>
+  </head>
+  <body>
+    <fieldset>
+      <legend>Enter the code we sent you</legend>
+      <div id="boxes"></div>
+    </fieldset>
+    <p id="status" role="status"></p>
+    <script>
+      const LENGTH = 6;
+      const digits = Array(LENGTH).fill("");
+      const container = document.getElementById("boxes");
+      const boxes = Array.from({ length: LENGTH }, (_, i) => {
+        const input = document.createElement("input");
+        input.dataset.index = i;
+        input.setAttribute("aria-label", `Digit ${i + 1} of ${LENGTH}`);
+        input.inputMode = "numeric";
+        input.autocomplete = i === 0 ? "one-time-code" : "off";
+        container.append(input);
+        return input;
+      });
+
+      const focus = (i) => boxes[Math.max(0, Math.min(LENGTH - 1, i))].focus();
+
+      function render() {
+        boxes.forEach((b, i) => (b.value = digits[i]));
+        document.getElementById("status").textContent = digits.every(Boolean) ? `Code entered: ${digits.join("")}` : "";
+      }
+
+      function fillFrom(i, chars) {
+        let j = i;
+        for (const c of chars) {
+          if (j >= LENGTH) break;
+          digits[j++] = c;
+        }
+        render();
+        focus(j);
+      }
+
+      const indexOf = (e) => Number(e.target.dataset.index);
+
+      container.addEventListener("input", (e) => {
+        const i = indexOf(e);
+        let v = e.target.value.replace(/\D/g, "");
+        if (!v) {
+          digits[i] = "";
+          return render();
+        }
+        if (digits[i] && v.length === 2 && v.startsWith(digits[i])) v = v.slice(1);
+        fillFrom(i, v);
+      });
+      container.addEventListener("keydown", (e) => {
+        const i = indexOf(e);
+        if (e.key === "Backspace") {
+          e.preventDefault();
+          if (digits[i]) digits[i] = "";
+          else if (i > 0) {
+            digits[i - 1] = "";
+            focus(i - 1);
+          }
+          render();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+          e.preventDefault();
+          focus(i + (e.key === "ArrowLeft" ? -1 : 1));
+        }
+      });
+      container.addEventListener("paste", (e) => {
+        e.preventDefault();
+        const v = e.clipboardData.getData("text").replace(/\D/g, "");
+        if (v) fillFrom(indexOf(e), v);
+      });
+      container.addEventListener("focusin", (e) => e.target.select());
+
+      render();
+    </script>
+  </body>
+</html>

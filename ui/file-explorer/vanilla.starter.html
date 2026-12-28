@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head>
+    <style>
+      body { font-family: sans-serif; margin: 24px; }
+    </style>
+  </head>
+  <body>
+    <nav id="files" aria-label="Files"></nav>
+    <script>
+      const TREE = [
+        { name: "README.md" },
+        {
+          name: "src",
+          children: [
+            { name: "index.js" },
+            { name: "App.jsx" },
+            {
+              name: "components",
+              children: [{ name: "Modal.jsx" }, { name: "Button.jsx" }, { name: "forms", children: [{ name: "Input.jsx" }] }],
+            },
+            { name: "utils", children: [] },
+          ],
+        },
+        { name: "package.json" },
+        { name: "public", children: [{ name: "index.html" }, { name: "favicon.svg" }] },
+      ];
+
+      // TODO: recursive tree, folders first + sorted, expand/collapse, select file, Expand all / Collapse all
+    </script>
+  </body>
+</html>
